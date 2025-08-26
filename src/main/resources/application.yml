@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        # User Service
+        - id: user-service
+          uri: http://user-service:8080
+          predicates:
+            - Path=/api/users/**
+
+        # Driving Analysis Service
+        - id: driving-analysis-service
+          uri: http://analysis-service:8080
+          predicates:
+            - Path=/api/driving-analysis/**
+
+        # Pothole Service
+        - id: pothole-service
+          uri: http://pothole-service:8080
+          predicates:
+            - Path=/api/pothole/**
+
+        # Accident Service
+        - id: accident-service
+          uri: http://accident-service:8080
+          predicates:
+            - Path=/api/accident/**
+
+        # Test
+        - id: test
+          uri: http://test:8080
+          predicates:
+            - Path=/api/test/**
+
+      # CORS ??
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"  # React ????
+              - "http://localhost:5173"  # Vite ????
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+# JWT ??
+jwt:
+  secret: your-secret-key-here
+
+# ????
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
