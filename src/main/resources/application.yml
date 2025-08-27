@@ -54,9 +54,11 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
 
-# JWT ??
+# JWT 토큰 설정
 jwt:
-  secret: your-secret-key-here
+  secret: ${JWT_SECRET}
+  access-expiration: 900000      # 15분
+  refresh-expiration: 1209600000 # 2주
 
 # ????
 management:
