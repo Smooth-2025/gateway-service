@@ -5,6 +5,20 @@ spring:
   application:
     name: api-gateway
 
+  # ⭐ Redis 설정 추가
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+      # 연결 풀 설정
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
   cloud:
     gateway:
       routes:
@@ -32,25 +46,26 @@ spring:
           predicates:
             - Path=/api/accident/**
 
-        # Test
+        # Test Service
         - id: test
           uri: http://test:8080
           predicates:
             - Path=/api/test/**
 
-      # CORS ??
+      # CORS 설정
       globalcors:
         cors-configurations:
           '[/**]':
             allowedOrigins:
-              - "http://localhost:3000"  # React ????
-              - "http://localhost:5173"  # Vite ????
+              - "http://localhost:5173"  # Vite 개발서버
+              - "https://app.smooth2025.org/"  # 프로덕션 도메인
             allowedMethods:
               - GET
               - POST
               - PUT
               - DELETE
               - OPTIONS
+              - PATCH
             allowedHeaders: "*"
             allowCredentials: true
 
@@ -60,9 +75,20 @@ jwt:
   access-expiration: 900000      # 15분
   refresh-expiration: 1209600000 # 2주
 
-# ????
+# 로깅 설정
+logging:
+  level:
+    com.smooth.apigateway: ${LOG_LEVEL:INFO}
+    org.springframework.data.redis: WARN  # Redis 로그 레벨
+    reactor.netty: WARN  # Gateway 관련 로그 레벨
+
+# 액추에이터 설정 (헬스체크용)
 management:
   endpoints:
     web:
       exposure:
         include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
