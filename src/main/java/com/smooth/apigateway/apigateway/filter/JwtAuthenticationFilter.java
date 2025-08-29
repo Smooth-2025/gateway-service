@@ -106,7 +106,6 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 .header("X-Auth-UserId", userId.toString())           // 헤더명
                 .header("X-User-Id", userId.toString())               // 기존 호환성
                 .header("X-User-Email", email != null ? email : "")
-                .header("X-Client-Device", "WEB")
                 .header("X-Client-Address", getClientIpAddress(request))
                 .header("X-Gateway-Timestamp", String.valueOf(System.currentTimeMillis())) // 추가 메타데이터
                 .build();
