@@ -15,10 +15,9 @@ jwt:
 gateway:
   services:
     user-service:
-      url: ${USER_SERVICE_URL:http://user-service:8080}  # ????? ??
+      url: ${USER_SERVICE_URL:http://user-service:8080}
     drivecast-service:
       url: ${DRIVECAST_SERVICE_URL:http://drivecast-service:8080}
-    # ??? ?? ???? ??
 
 # ??
 logging:

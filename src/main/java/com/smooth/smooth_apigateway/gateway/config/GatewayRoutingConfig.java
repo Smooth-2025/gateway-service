@@ -5,15 +5,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.function.RouterFunction;
-import org.springframework.web.servlet.function.ServerRequest;
 import org.springframework.web.servlet.function.ServerResponse;
 
-import static org.springframework.cloud.gateway.server.mvc.filter.FilterFunctions.addRequestHeader;
-import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
-import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path;
+import static org.springframework.web.servlet.function.RequestPredicates.path;
 import static org.springframework.web.servlet.function.RouterFunctions.route;
 
 @Slf4j
@@ -25,45 +20,19 @@ public class GatewayRoutingConfig {
 
     @Bean
     public RouterFunction<ServerResponse> gatewayRouterFunction() {
+        return route()
+                // 외부 API (인증 필요 없음)
+                .add(route(path("/api/users/auth/**"),
+                        HandlerFunctions.http(userServiceUrl)))
 
-        // 🔓 인증 없이 접근 가능한 경로
-        RouterFunction<ServerResponse> authRoutes =
-                route()
-                        .GET("/api/users/auth/**", HandlerFunctions.http(userServiceUrl))
-                        .POST("/api/users/auth/**", HandlerFunctions.http(userServiceUrl))
-                        .filter(addRequestHeader("X-Source", "api-gateway"))
-                        .filter(addRequestHeader("X-Service", "user-service"))
-                        .build();
+                // 외부 API (인증 필요)
+                .add(route(path("/api/users/**"),
+                        HandlerFunctions.http(userServiceUrl)))
 
-        // 🔒 인증이 필요한 경로 + 사용자 헤더 추가
-        RouterFunction<ServerResponse> protectedRoutes =
-                route()
-                        .GET("/api/users/**", HandlerFunctions.http(userServiceUrl))
-                        .POST("/api/users/**", HandlerFunctions.http(userServiceUrl))
-                        .PUT("/api/users/**", HandlerFunctions.http(userServiceUrl))
-                        .DELETE("/api/users/**", HandlerFunctions.http(userServiceUrl))
-                        .filter(addRequestHeader("X-Source", "api-gateway"))
-                        .filter(addRequestHeader("X-Service", "user-service"))
-                        .filter((request, next) -> {
-                            // 인증된 사용자 정보를 헤더로 추가
-                            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-                            if (auth != null && auth.isAuthenticated()) {
-                                String userId = auth.getPrincipal().toString();
-                                log.debug("Gateway - 사용자 헤더 추가: userId={}", userId);
+                // 내부 API (인증 필요 없음)
+                .add(route(path("/internal/**"),
+                        HandlerFunctions.http(userServiceUrl)))
 
-                                // 올바른 헤더 추가 방식
-                                return next.handle(
-                                        ServerRequest.from(request)
-                                                .header("X-User-Id", userId)
-                                                .header("X-Authenticated", "true")
-                                                .build()
-                                );
-                            }
-                            return next.handle(request);
-                        })
-                        .build();
-
-        // 📍 라우트들을 합치기
-        return authRoutes.and(protectedRoutes);
+                .build();
     }
 }
