@@ -1,0 +1,10 @@
+gateway:
+  services:
+    user-service:
+      url: http://user-service:8080
+    drivecast-service:
+      url: http://drivecast-service:8080
+
+logging:
+  level:
+    com.smooth.api_gateway: INFO
