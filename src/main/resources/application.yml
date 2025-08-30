@@ -16,10 +16,7 @@ spring:
               predicates:
                 - Path=/api/users/auth/**
               filters:
-                - name: AddRequestHeader
-                  args:
-                    name: X-Source
-                    value: api-gateway
+                - AddRequestHeader=X-Source,api-gateway
 
             # ?? ??
             - id: user-protected
