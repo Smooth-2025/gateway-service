@@ -4,23 +4,62 @@ server:
 spring:
   application:
     name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # USER SERVICE
+            # ?? ??? (????, ???)
+            - id: user-auth
+              uri: ${USER_SERVICE_URL:http://user-service:8080}
+              predicates:
+                - Path=/api/users/auth/**
+              filters:
+                - name: AddRequestHeader
+                  args:
+                    name: X-Source
+                    value: api-gateway
 
-# JWT
+            # ?? ??
+            - id: user-protected
+              uri: ${USER_SERVICE_URL:http://user-service:8080}
+              predicates:
+                - Path=/api/users/**
+              filters:
+                - addAuthenticationHeader
+
+            # DRIVING ANALYSIS SERVICE
+            - id: driving-analysis
+              uri: ${DRIVING_ANALYSIS_SERVICE_URL:http://driving-analysis-service:8080}
+              predicates:
+                - Path=/api/driving-analysis/**,/api/alerts/**
+              filters:
+                - addAuthenticationHeader
+
+            # DRIVECAST SERVICE
+            - id: drivecast
+              uri: ${DRIVECAST_SERVICE_URL:http://drivecast-service:8080}
+              predicates:
+                - Path=/api/v1/incident/**
+              filters:
+                - addAuthenticationHeader
+
+            # POTHOLE ANALYSIS SERVICE
+            - id: pothole-analysis
+              uri: ${POTHOLE_SERVICE_URL:http://pothole-service:8080}
+              predicates:
+                - Path=/api/pothole/**
+              filters:
+                - addAuthenticationHeader
+
+# JWT ??
 jwt:
-  secret: ${JWT_SECRET}
-  access-expiration: 900000      # 15?
-  refresh-expiration: 1209600000 # 2?
-
-# Gateway ??? URL ??
-gateway:
-  services:
-    user-service:
-      url: ${USER_SERVICE_URL:http://user-service:8080}
-    drivecast-service:
-      url: ${DRIVECAST_SERVICE_URL:http://drivecast-service:8080}
+  header: Authorization
+  secret-key: ${JWT_SECRET}
 
 # ??
 logging:
   level:
-    com.smooth.api_gateway: DEBUG
+    com.smooth.smooth_apigateway: DEBUG
     org.springframework.cloud.gateway: DEBUG

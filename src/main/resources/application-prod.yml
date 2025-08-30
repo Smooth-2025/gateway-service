@@ -5,6 +5,9 @@ gateway:
     drivecast-service:
       url: http://drivecast-service:8080
 
+# 배포 환경 로깅
 logging:
   level:
-    com.smooth.api_gateway: INFO
+    com.smooth.smooth_apigateway: INFO
+    org.springframework.security: WARN
+    org.springframework.cloud.gateway: INFO
