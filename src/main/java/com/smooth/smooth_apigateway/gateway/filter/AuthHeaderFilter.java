@@ -16,7 +16,7 @@ import java.io.IOException;
 
 @Slf4j
 @Component
-@Order(2)  // JWT Filter 다음에 실행
+@Order(2)
 public class AuthHeaderFilter extends OncePerRequestFilter {
 
     @Override
@@ -24,46 +24,36 @@ public class AuthHeaderFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // 모든 요청에 Gateway 헤더 추가
         HttpServletRequestWrapper wrappedRequest = new HttpServletRequestWrapper(request) {
             @Override
             public String getHeader(String name) {
-                // Gateway 기본 헤더 (항상 추가)
+                if ("X-User-Id".equals(name)) {
+                    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                    if (auth != null && auth.isAuthenticated()) {
+                        return auth.getPrincipal().toString();
+                    }
+                }
                 if ("X-Source".equals(name)) {
                     return "api-gateway";
                 }
+
+                //서비스 구분
                 if ("X-Service".equals(name)) {
                     return getServiceName(getRequestURI());
-                }
-
-                // 인증된 사용자 헤더 (기존 로직 유지)
-                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-                if (auth != null && auth.isAuthenticated()) {
-                    if ("X-User-Id".equals(name)) {
-                        return auth.getPrincipal().toString();
-                    }
-                    if ("X-Authenticated".equals(name)) {
-                        return "true";
-                    }
                 }
 
                 return super.getHeader(name);
             }
         };
 
-        log.debug("Gateway 헤더 처리: {} {} (인증: {})",
-                request.getMethod(),
-                request.getRequestURI(),
-                SecurityContextHolder.getContext().getAuthentication() != null);
-
         filterChain.doFilter(wrappedRequest, response);
     }
 
-    // 서비스명 구분 로직
+    // 서비스명 구분 메서드
     private String getServiceName(String uri) {
-        if (uri.startsWith("/api/users/")) return "user-service";
-        // 나중에 다른 서비스 추가할 때 여기에 추가
-        // if (uri.startsWith("/api/drivecast/")) return "drivecast-service";
+        if (uri.startsWith("/api/users/") || uri.startsWith("/internal/")) {
+            return "user-service";
+        }
         return "unknown";
     }
 }

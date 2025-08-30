@@ -20,7 +20,7 @@ import java.util.ArrayList;
 
 @Slf4j
 @Component
-@Order(1)  // 가장 먼저 실행
+@Order(1)
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
