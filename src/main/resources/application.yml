@@ -1,3 +1,27 @@
+server:
+  port: 8080
+
 spring:
   application:
-    name=smooth-apigateway:
+    name: api-gateway
+
+# JWT
+jwt:
+  secret: ${JWT_SECRET}
+  access-expiration: 900000      # 15?
+  refresh-expiration: 1209600000 # 2?
+
+# Gateway ??? URL ??
+gateway:
+  services:
+    user-service:
+      url: ${USER_SERVICE_URL:http://user-service:8080}  # ????? ??
+    drivecast-service:
+      url: ${DRIVECAST_SERVICE_URL:http://drivecast-service:8080}
+    # ??? ?? ???? ??
+
+# ??
+logging:
+  level:
+    com.smooth.api_gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
