@@ -7,4 +7,5 @@ import lombok.Getter;
 @AllArgsConstructor
 public class UserPrincipal {
     private final String userId;
+    private final String email;
 }
