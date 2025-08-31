@@ -41,6 +41,9 @@ dependencies {
     // 헬스체크
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
+    //env 사용
+    implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+
     // web
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
