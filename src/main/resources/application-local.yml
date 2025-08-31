@@ -1,10 +1,9 @@
-# 로컬 개발 환경
-gateway:
-  services:
-    user-service:
-      url: http://localhost:8081  # 로컬에서는 포트 다르게
-    drivecast-service:
-      url: http://localhost:8082
+# 로컬 개발 환경 설정
+# 환경변수 오버라이드
+USER_SERVICE_URL: http://localhost:8081
+DRIVING_ANALYSIS_SERVICE_URL: http://localhost:8082
+DRIVECAST_SERVICE_URL: http://localhost:8083
+POTHOLE_SERVICE_URL: http://localhost:8084
 
 # 로컬 개발 로깅
 logging:
