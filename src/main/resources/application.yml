@@ -63,6 +63,11 @@ jwt:
   header: Authorization
   secret: ${JWT_SECRET}
 
+# Internal API
+internal:
+  api:
+    secret: ${INTERNAL_API_SECRET}
+
 # logging level
 logging:
   level:
