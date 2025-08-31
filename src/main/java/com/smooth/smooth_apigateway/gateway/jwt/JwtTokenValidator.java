@@ -27,8 +27,7 @@ public class JwtTokenValidator {
         if (secretKey == null) {
             synchronized (this) {
                 if (secretKey == null) {
-                    // User Service와 호환되도록 수정
-                    secretKey = Keys.hmacShaKeyFor(configProperties.getSecretKey().getBytes());
+                    secretKey = Keys.hmacShaKeyFor(configProperties.getSecret().getBytes());
                 }
             }
         }
@@ -47,9 +46,9 @@ public class JwtTokenValidator {
             return null;
         }
 
-        // User Service 토큰 구조에 맞게 수정
-        String userId = claims.getSubject();              // sub 필드에서 가져옴
-        String tokenType = claims.get("type", String.class);  // type 필드
+        String userId = claims.getSubject();
+        String email = claims.get("email", String.class);
+        String tokenType = claims.get("type", String.class);
 
         if (!"access".equals(tokenType)) {
             return null;
@@ -59,7 +58,7 @@ public class JwtTokenValidator {
             return null;
         }
 
-        UserPrincipal principal = new UserPrincipal(userId);
+        UserPrincipal principal = new UserPrincipal(userId, email);
         return new JwtAuthentication(principal, token, getGrantedAuthorities("user"));
     }
 
