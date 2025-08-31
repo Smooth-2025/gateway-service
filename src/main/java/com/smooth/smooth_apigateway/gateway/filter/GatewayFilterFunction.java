@@ -11,4 +11,9 @@ public interface GatewayFilterFunction {
     static HandlerFilterFunction<ServerResponse, ServerResponse> addAuthenticationHeader() {
         return ofRequestProcessor(AuthenticationHeaderFilterFunction.addHeader());
     }
+    
+    @Shortcut
+    static HandlerFilterFunction<ServerResponse, ServerResponse> addInternalApiHeader() {
+        return ofRequestProcessor(InternalApiHeaderFilterFunction.addInternalHeader());
+    }
 }
