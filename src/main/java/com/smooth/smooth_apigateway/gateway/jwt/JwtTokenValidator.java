@@ -43,6 +43,7 @@ public class JwtTokenValidator {
         // 만료 시간 확인
         Date expirationDate = claims.getExpiration();
         if (expirationDate == null || expirationDate.before(new Date())) {
+            log.warn("JWT 토큰 검증 실패: 만료된 토큰 (만료시간: {})", expirationDate);
             return null;
         }
 
@@ -51,13 +52,16 @@ public class JwtTokenValidator {
         String tokenType = claims.get("type", String.class);
 
         if (!"access".equals(tokenType)) {
+            log.warn("JWT 토큰 검증 실패: 잘못된 토큰 타입 (actual: {}, expected: access)", tokenType);
             return null;
         }
 
-        if (userId == null) {
+        if (userId == null || userId.trim().isEmpty()) {
+            log.warn("JWT 토큰 검증 실패: userId가 없음");
             return null;
         }
 
+        log.debug("JWT 토큰 검증 성공: userId={}, email={}", userId, email);
         UserPrincipal principal = new UserPrincipal(userId, email);
         return new JwtAuthentication(principal, token, getGrantedAuthorities("user"));
     }
@@ -69,8 +73,23 @@ public class JwtTokenValidator {
                     .build()
                     .parseClaimsJws(token)
                     .getBody();
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            log.warn("JWT 토큰 만료: userId={}, expiredAt={}", e.getClaims().getSubject(), e.getClaims().getExpiration());
+            return null;
+        } catch (io.jsonwebtoken.security.SignatureException e) {
+            log.warn("JWT 서명 검증 실패: 잘못된 서명");
+            return null;
+        } catch (io.jsonwebtoken.MalformedJwtException e) {
+            log.warn("JWT 토큰 형식 오류: {}", e.getMessage());
+            return null;
+        } catch (io.jsonwebtoken.UnsupportedJwtException e) {
+            log.warn("지원되지 않는 JWT 토큰: {}", e.getMessage());
+            return null;
+        } catch (IllegalArgumentException e) {
+            log.warn("JWT 토큰이 비어있음");
+            return null;
         } catch (Exception e) {
-            log.warn("JWT 토큰 검증 실패: {}", e.getMessage());
+            log.error("JWT 토큰 검증 중 예상치 못한 오류: {}", e.getMessage());
             return null;
         }
     }

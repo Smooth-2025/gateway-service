@@ -30,15 +30,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         String requestURI = request.getRequestURI();
+        String method = request.getMethod();
         String token = jwtTokenValidator.getToken(request);
 
         if (StringUtils.hasText(token)) {
             JwtAuthentication authentication = jwtTokenValidator.validateToken(token);
             if (authentication != null) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                log.debug("Gateway JWT 인증 성공: userId={}, path={}",
-                        authentication.getName(), requestURI);
+                log.debug("Gateway JWT 인증 성공: userId={}, method={}, path={}",
+                        authentication.getName(), method, requestURI);
+            } else {
+                log.debug("Gateway JWT 인증 실패: method={}, path={}", method, requestURI);
             }
+        } else {
+            log.debug("JWT 토큰 없음: method={}, path={}", method, requestURI);
         }
 
         filterChain.doFilter(request, response);
