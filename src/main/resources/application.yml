@@ -10,21 +10,29 @@ spring:
         webmvc:
           routes:
             # USER SERVICE
-            # ?? ??? (????, ???)
+            # 인증 불필요
             - id: user-auth
-              uri: ${USER_SERVICE_URL:http://user-service:8080}
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/users/auth/**
               filters:
                 - AddRequestHeader=X-Source,api-gateway
 
-            # ?? ??
+            # 인증 필요
             - id: user-protected
-              uri: ${USER_SERVICE_URL:http://user-service:8080}
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/users/**
               filters:
                 - addAuthenticationHeader
+
+            # Internal API (DriveCast -> User Service)
+            - id: user-internal
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/internal/**
+              filters:
+                - addInternalApiHeader
 
             # DRIVING ANALYSIS SERVICE
             - id: driving-analysis
@@ -50,12 +58,12 @@ spring:
               filters:
                 - addAuthenticationHeader
 
-# JWT ??
+# JWT
 jwt:
   header: Authorization
-  secret-key: ${JWT_SECRET}
+  secret: ${JWT_SECRET}
 
-# ??
+# logging level
 logging:
   level:
     com.smooth.smooth_apigateway: DEBUG
