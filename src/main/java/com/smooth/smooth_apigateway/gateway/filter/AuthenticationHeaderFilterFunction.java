@@ -15,6 +15,7 @@ public class AuthenticationHeaderFilterFunction {
             Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             if (principal instanceof UserPrincipal userPrincipal) {
                 requestBuilder.header("X-User-Id", userPrincipal.getUserId());
+                requestBuilder.header("X-User-Email", userPrincipal.getEmail() != null ? userPrincipal.getEmail() : "");
                 requestBuilder.header("X-Authenticated", "true");
             }
 
