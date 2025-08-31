@@ -63,6 +63,11 @@ public class JwtTokenValidator {
 
         log.debug("JWT 토큰 검증 성공: userId={}, email={}", userId, email);
         UserPrincipal principal = new UserPrincipal(userId, email);
+        
+        // 토큰 만료까지 남은 시간 계산
+        long timeUntilExpiration = expirationDate.getTime() - System.currentTimeMillis();
+        principal.setTimeUntilExpiration(timeUntilExpiration);
+        
         return new JwtAuthentication(principal, token, getGrantedAuthorities("user"));
     }
 
