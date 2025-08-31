@@ -1,5 +1,6 @@
 package com.smooth.smooth_apigateway.gateway.filter;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.function.ServerRequest;
@@ -7,16 +8,13 @@ import org.springframework.web.servlet.function.ServerRequest;
 import java.util.function.Function;
 
 @Component
+@RequiredArgsConstructor
 public class InternalApiHeaderFilterFunction {
     
-    private static String internalSecret;
-    
     @Value("${internal.api.secret:default-secret}")
-    public void setInternalSecret(String secret) {
-        InternalApiHeaderFilterFunction.internalSecret = secret;
-    }
+    private final String internalSecret;
     
-    public static Function<ServerRequest, ServerRequest> addInternalHeader() {
+    public Function<ServerRequest, ServerRequest> addInternalHeader() {
         return request -> {
             ServerRequest.Builder requestBuilder = ServerRequest.from(request);
 
