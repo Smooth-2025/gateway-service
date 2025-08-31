@@ -11,5 +11,5 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "jwt")
 public class JwtConfigProperties {
     private String header = "Authorization";
-    private String secretKey;
+    private String secret;
 }
