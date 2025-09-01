@@ -1,0 +1,22 @@
+# 테스트 환경 설정
+server:
+  port: 0  # 랜덤 포트 사용
+
+# JWT 테스트 설정
+jwt:
+  header: Authorization
+  secret: test-jwt-secret-key-for-testing-purposes-long-enough
+
+# Internal API 테스트 설정
+internal:
+  api:
+    secret: test-internal-secret
+
+# 테스트 로깅 (최소화)
+logging:
+  level:
+    com.smooth.smooth_apigateway: DEBUG
+    org.springframework.security: WARN
+    org.springframework.cloud.gateway: WARN
+    org.springframework.boot: WARN
+    org.springframework.web: WARN
