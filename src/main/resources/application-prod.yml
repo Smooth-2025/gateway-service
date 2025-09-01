@@ -1,0 +1,6 @@
+# 배포 환경 로깅
+logging:
+  level:
+    com.smooth.smooth_apigateway: INFO
+    org.springframework.security: WARN
+    org.springframework.cloud.gateway: INFO

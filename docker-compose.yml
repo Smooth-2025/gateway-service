@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smooth-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      # JWT Configuration
+      - JWT_SECRET=${JWT_SECRET}
+      
+      # Service URLs - adjust these based on your actual service setup
+      - USER_SERVICE_URL=http://user-service:8080
+      - DRIVING_ANALYSIS_SERVICE_URL=http://driving-analysis-service:8080
+      - DRIVECAST_SERVICE_URL=http://drivecast-service:8080
+      - POTHOLE_SERVICE_URL=http://pothole-service:8080
+      
+      # Spring Profile
+      - SPRING_PROFILES_ACTIVE=prod
+      
+      # Logging
+      - LOGGING_LEVEL_COM_SMOOTH_SMOOTH_APIGATEWAY=INFO
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_GATEWAY=INFO
+    
+    networks:
+      - smooth-network
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # Restart policy
+    restart: unless-stopped
+
+  # Example service containers (uncomment and modify as needed)
+  # user-service:
+  #   image: your-registry/user-service:latest
+  #   container_name: user-service
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_PROFILES_ACTIVE=docker
+  #   networks:
+  #     - smooth-network
+  #   restart: unless-stopped
+
+  # driving-analysis-service:
+  #   image: your-registry/driving-analysis-service:latest
+  #   container_name: driving-analysis-service
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_PROFILES_ACTIVE=docker
+  #   networks:
+  #     - smooth-network
+  #   restart: unless-stopped
+
+  # drivecast-service:
+  #   image: your-registry/drivecast-service:latest
+  #   container_name: drivecast-service
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_PROFILES_ACTIVE=docker
+  #   networks:
+  #     - smooth-network
+  #   restart: unless-stopped
+
+  # pothole-service:
+  #   image: your-registry/pothole-service:latest
+  #   container_name: pothole-service
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_PROFILES_ACTIVE=docker
+  #   networks:
+  #     - smooth-network
+  #   restart: unless-stopped
+
+networks:
+  smooth-network:
+    driver: bridge
+
+volumes:
+  # Add any volumes if needed
+  api-gateway-logs:
