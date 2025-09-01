@@ -16,7 +16,12 @@ public class CorsConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // 허용할 오리진 (프론트엔드 URL)
-        configuration.setAllowedOriginPatterns(Arrays.asList("*"));
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+            "https://cns-smooth.site",
+            "https://www.cns-smooth.site", 
+            "https://fe-mobile.vercel.app",
+            "https://fe-mobile-git-*.vercel.app"
+        ));
 
         // 허용할 HTTP 메서드
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
