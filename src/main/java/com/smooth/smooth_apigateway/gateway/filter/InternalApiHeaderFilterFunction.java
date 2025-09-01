@@ -11,15 +11,15 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class InternalApiHeaderFilterFunction {
     
-    @Value("${internal.api.secret:default-secret}")
-    private final String internalSecret;
+//    @Value("${internal.api.secret:default-secret}")
+//    private final String internalSecret;
     
     public Function<ServerRequest, ServerRequest> addInternalHeader() {
         return request -> {
             ServerRequest.Builder requestBuilder = ServerRequest.from(request);
 
             // Internal API 인증 헤더
-            requestBuilder.header("X-Internal-Secret", internalSecret);
+//            requestBuilder.header("X-Internal-Secret", internalSecret);
             
             // Gateway 공통 헤더
             requestBuilder.header("X-Source", "api-gateway");

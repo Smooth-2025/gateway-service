@@ -26,13 +26,13 @@ spring:
               filters:
                 - addAuthenticationHeader
 
-            # Internal API (DriveCast -> User Service)
-            - id: user-internal
-              uri: ${USER_SERVICE_URL:http://localhost:8081}
-              predicates:
-                - Path=/internal/**
-              filters:
-                - addInternalApiHeader
+            # Internal API (DriveCast -> User Service) - 현재 사용하지 않음
+            # - id: user-internal
+            #   uri: ${USER_SERVICE_URL:http://localhost:8081}
+            #   predicates:
+            #     - Path=/internal/**
+            #   filters:
+            #     - addInternalApiHeader
 
             # DRIVING ANALYSIS SERVICE
             - id: driving-analysis
@@ -63,10 +63,10 @@ jwt:
   header: Authorization
   secret: ${JWT_SECRET}
 
-# Internal API
-internal:
-  api:
-    secret: ${INTERNAL_API_SECRET}
+# Internal API (현재 사용하지 않음 - 팀 결정으로 보류)
+# internal:
+#   api:
+#     secret: ${INTERNAL_API_SECRET}
 
 # logging level
 logging:
