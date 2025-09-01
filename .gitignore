@@ -46,3 +46,6 @@ ehthumbs.db
 Thumbs.db
 
 .env
+application.yml
+application-local.yml
+application-prod.yml
