@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # USER SERVICE
+            # 인증 불필요
+            - id: user-auth
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/users/auth/**
+              filters:
+                - AddRequestHeader=X-Source,api-gateway
+
+            # 인증 필요
+            - id: user-protected
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/users/**
+              filters:
+                - addAuthenticationHeader
+
+            # Internal API (DriveCast -> User Service) - 현재 사용하지 않음
+            # - id: user-internal
+            #   uri: ${USER_SERVICE_URL:http://localhost:8081}
+            #   predicates:
+            #     - Path=/internal/**
+            #   filters:
+            #     - addInternalApiHeader
+
+            # DRIVING ANALYSIS SERVICE
+            - id: driving-analysis
+              uri: ${DRIVING_ANALYSIS_SERVICE_URL:http://driving-analysis-service:8080}
+              predicates:
+                - Path=/api/driving-analysis/**,/api/alerts/**
+              filters:
+                - addAuthenticationHeader
+
+            # DRIVECAST SERVICE
+            - id: drivecast
+              uri: ${DRIVECAST_SERVICE_URL:http://drivecast-service:8080}
+              predicates:
+                - Path=/api/v1/incident/**
+              filters:
+                - addAuthenticationHeader
+
+            # POTHOLE ANALYSIS SERVICE
+            - id: pothole-analysis
+              uri: ${POTHOLE_SERVICE_URL:http://pothole-service:8080}
+              predicates:
+                - Path=/api/pothole/**
+              filters:
+                - addAuthenticationHeader
+
+# JWT
+jwt:
+  header: Authorization
+  secret: ${JWT_SECRET}
+
+# Internal API (현재 사용하지 않음 - 팀 결정으로 보류)
+# internal:
+#   api:
+#     secret: ${INTERNAL_API_SECRET}
+
+# logging level
+logging:
+  level:
+    com.smooth.smooth_apigateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG

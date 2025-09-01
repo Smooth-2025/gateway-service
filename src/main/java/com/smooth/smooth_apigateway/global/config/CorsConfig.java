@@ -20,7 +20,8 @@ public class CorsConfig {
             "https://cns-smooth.site",
             "https://www.cns-smooth.site", 
             "https://fe-mobile.vercel.app",
-            "https://fe-mobile-git-*.vercel.app"
+            "https://fe-mobile-git-*.vercel.app",
+            "http://localhost:5173"
         ));
 
         // 허용할 HTTP 메서드
