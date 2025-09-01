@@ -12,7 +12,7 @@ spring:
             # USER SERVICE
             # 인증 불필요
             - id: user-auth
-              uri: ${USER_SERVICE_URL:http://localhost:8080}
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/users/auth/**
               filters:
@@ -20,7 +20,7 @@ spring:
 
             # 인증 필요
             - id: user-protected
-              uri: ${USER_SERVICE_URL:http://localhost:8080}
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/users/**
               filters:
