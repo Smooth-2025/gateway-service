@@ -50,6 +50,7 @@ public class JwtTokenValidator {
         String userId = claims.getSubject();
         String email = claims.get("email", String.class);
         String tokenType = claims.get("type", String.class);
+        String role = claims.get("role", String.class);
 
         if (!"access".equals(tokenType)) {
             log.warn("JWT 토큰 검증 실패: 잘못된 토큰 타입 (actual: {}, expected: access)", tokenType);
@@ -61,12 +62,17 @@ public class JwtTokenValidator {
             return null;
         }
 
-        log.debug("JWT 토큰 검증 성공: userId={}, email={}", userId, email);
+        log.debug("JWT 토큰 검증 성공: userId={}, email={}, role={}", userId, email, role);
         UserPrincipal principal = new UserPrincipal(userId, email);
         
         // 토큰 만료까지 남은 시간 계산
         long timeUntilExpiration = expirationDate.getTime() - System.currentTimeMillis();
         principal.setTimeUntilExpiration(timeUntilExpiration);
+        
+        // 사용자 역할 설정 (토큰에 role이 없으면 기본값 USER 유지)
+        if (role != null) {
+            principal.setRole(role);
+        }
         
         return new JwtAuthentication(principal, token, getGrantedAuthorities("user"));
     }
