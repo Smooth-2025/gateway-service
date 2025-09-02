@@ -49,17 +49,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-
-        // 응답에 토큰 재발급 필요 헤더 추가
-        if (authentication != null) {
-            Object principal = authentication.getPrincipal();
-            if (principal instanceof UserPrincipal userPrincipal) {
-                if (userPrincipal.needsRefresh()) {
-                    response.setHeader("X-Token-Refresh-Needed", "true");
-                    log.debug("토큰 재발급 필요 헤더 추가: userId={}, timeUntilExpiration={}ms", 
-                            userPrincipal.getUserId(), userPrincipal.getTimeUntilExpiration());
-                }
-            }
-        }
     }
 }
