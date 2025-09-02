@@ -27,10 +27,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // 인증 없이 접근 가능한 경로
+                        .requestMatchers("/api/driving-analysis/**").permitAll()
+                        .requestMatchers("/api/v1/**").permitAll()
                         .requestMatchers("/api/users/auth/**").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/internal/**").permitAll()
-                        .requestMatchers("/test/**").permitAll()  // 테스트용
+                        .requestMatchers("/api/test").permitAll()  // 테스트용
                         // 나머지는 인증 필요
                         .anyRequest().authenticated()
                 )
