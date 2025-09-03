@@ -21,13 +21,5 @@ public class UserPrincipal {
         this.timeUntilExpiration = 0; // 기본값 (나중에 setter로 설정)
         this.role = "USER"; // 기본값
     }
-    
-    // 토큰 재발급이 필요한지 체크 (역할별)
-    public boolean needsRefresh() {
-        if ("ADMIN".equals(role)) {
-            return timeUntilExpiration <= 600000; // 관리자: 10분 이하 = 600000ms
-        } else {
-            return timeUntilExpiration <= 180000; // 일반사용자: 3분 이하 = 180000ms
-        }
-    }
+
 }

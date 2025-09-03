@@ -40,10 +40,12 @@ public class JwtTokenValidator {
             return null;
         }
 
-        // 만료 시간 확인
         Date expirationDate = claims.getExpiration();
-        if (expirationDate == null || expirationDate.before(new Date())) {
+        boolean isExpired = expirationDate == null || expirationDate.before(new Date());
+        
+        if (isExpired) {
             log.warn("JWT 토큰 검증 실패: 만료된 토큰 (만료시간: {})", expirationDate);
+            // 만료된 토큰의 경우 null 반환하여 401 에러가 발생하도록 함
             return null;
         }
 
