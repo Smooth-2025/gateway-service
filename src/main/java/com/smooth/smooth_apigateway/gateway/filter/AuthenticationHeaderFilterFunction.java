@@ -28,11 +28,13 @@ public class AuthenticationHeaderFilterFunction {
                 if (principal instanceof UserPrincipal userPrincipal) {
                     String userId = userPrincipal.getUserId();
                     String email = userPrincipal.getEmail() != null ? userPrincipal.getEmail() : "";
+                    String role = userPrincipal.getRole() != null ? userPrincipal.getRole() : "USER";
                     
-                    log.debug("Gateway addHeader - Adding headers: X-User-Id={}, X-User-Email={}", userId, email);
+                    log.debug("Gateway addHeader - Adding headers: X-User-Id={}, X-User-Email={}, X-User-Role={}", userId, email, role);
                     
                     requestBuilder.header("X-User-Id", userId);
                     requestBuilder.header("X-User-Email", email);
+                    requestBuilder.header("X-User-Role", role);
                     requestBuilder.header("X-Authenticated", "true");
                 } else {
                     log.warn("Gateway addHeader - Principal is not UserPrincipal: {}", principal.getClass().getName());
