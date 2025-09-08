@@ -21,6 +21,7 @@ public class CorsConfig {
             "https://www.cns-smooth.site", 
             "https://fe-mobile.vercel.app",
             "https://fe-mobile-git-*.vercel.app",
+            "https://fe-admin-murex.vercel.app",
             "http://localhost:5173"
         ));
 
