@@ -21,11 +21,12 @@ public class CorsConfig {
             "https://www.cns-smooth.site", 
             "https://fe-mobile.vercel.app",
             "https://fe-mobile-git-*.vercel.app",
+            "https://fe-admin-murex.vercel.app",
             "http://localhost:5173"
         ));
 
         // 허용할 HTTP 메서드
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 
         // 허용할 헤더
         configuration.setAllowedHeaders(Arrays.asList("*"));

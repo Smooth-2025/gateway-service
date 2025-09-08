@@ -58,6 +58,14 @@ spring:
               filters:
                 - addAuthenticationHeader
 
+            # ACCIDENT SERVICE
+            - id: accident-service
+              uri: ${ACCIDENT_SERVICE_URL:http://accident-service:8080}
+              predicates:
+                - Path=/api/accident/**
+              filters:
+                - addAuthenticationHeader
+
 # JWT
 jwt:
   header: Authorization
