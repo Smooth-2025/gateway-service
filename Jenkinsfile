@@ -3,11 +3,8 @@ pipeline {
 
     environment {
         SERVICE_NAME = "API Gateway Service"
-        AWS_ACCOUNT_ID = sh(script: 'aws sts get-caller-identity --query Account --output text', returnStdout: true).trim()
         AWS_DEFAULT_REGION = "ap-northeast-2"
-        ECR_REGISTRY = "${AWS_ACCOUNT_ID}.dkr.ecr.ap-northeast-2.amazonaws.com"
         ECR_REPOSITORY = "smooth/gateway-service"
-        IMAGE_TAG = "${new Date().format('yyyyMMdd-HHmmss')}"
         GITOPS_REPO = "https://github.com/Smooth-2025/smooth-gitops.git"
         GITOPS_BRANCH = "main"
         K8S_DEPLOYMENT_FILE = "manifests/gateway/base/deployment.yaml"
@@ -26,15 +23,22 @@ pipeline {
             }
         }
 
+        stage('Set Dynamic Env') {
+            steps {
+                script {
+                    env.AWS_ACCOUNT_ID = sh(script: 'aws sts get-caller-identity --query Account --output text', returnStdout: true).trim()
+                    env.ECR_REGISTRY = "${env.AWS_ACCOUNT_ID}.dkr.ecr.${env.AWS_DEFAULT_REGION}.amazonaws.com"
+                    env.IMAGE_TAG = new Date().format('yyyyMMdd-HHmmss')
+                }
+            }
+        }
+
         stage('Build & Test') {
             steps {
                 script {
                     echo "----------------------------------------------------------------------------------"
-                    echo "[Building application with application.yaml]"
-                    withCredentials([file(credentialsId: 'application-yml-file', variable: 'APPLICATION_YAML_FILE')]) {
-                        sh "cp ${APPLICATION_YAML_FILE} src/main/resources/application.yaml"
-                        sh './gradlew clean build'
-                    }
+                    echo "[Building application]"
+                    sh './gradlew clean build -Dspring.profiles.active=test'
                 }
             }
         }
@@ -43,8 +47,8 @@ pipeline {
             steps {
                 script {
                     echo "----------------------------------------------------------------------------------"
-                    echo "[Building image: ${env.ECR_REPOSITORY}:${env.IMAGE_TAG}]"
-                    def dockerImage = docker.build("${env.ECR_REPOSITORY}:${env.IMAGE_TAG}")
+                    echo "[Building Docker image: ${env.ECR_REPOSITORY}:${env.IMAGE_TAG}]"
+                    docker.build("${env.ECR_REPOSITORY}:${env.IMAGE_TAG}")
                 }
             }
         }
@@ -65,24 +69,23 @@ pipeline {
 
         stage('Deployment Manifest Update') {
             steps {
-                script {
-                    echo "----------------------------------------------------------------------------------"
-                    echo "[Updating GitOps repository with new image tag: ${env.IMAGE_TAG}]"
-                    withCredentials([usernamePassword(credentialsId: 'github-access-token', usernameVariable: 'GITHUB_USER', passwordVariable: 'GITHUB_TOKEN')]) {
-                        sh """
-                            git config user.email "mjalswn26@gmail.com"
-                            git config user.name "minju26"
+                echo "----------------------------------------------------------------------------------"
+                echo "[Updating GitOps repository with new image tag: ${env.IMAGE_TAG}]"
+                withCredentials([usernamePassword(credentialsId: 'github-access-token', usernameVariable: 'GITHUB_USER', passwordVariable: 'GITHUB_TOKEN')]) {
+                    sh '''
+                        git config user.email "mjalswn26@gmail.com"
+                        git config user.name "minju26"
 
-                            git clone --branch ${GITOPS_BRANCH} https://${GITHUB_TOKEN}@github.com/Smooth-2025/smooth-gitops.git gitops-repo
-                            cd gitops-repo
+                        # HTTPS clone with credentials
+                        git clone --branch ${GITOPS_BRANCH} https://${GITHUB_USER}:${GITHUB_TOKEN}@github.com/Smooth-2025/smooth-gitops.git gitops-repo
+                        cd gitops-repo
 
-                            sed -i "s|image: .*|image: ${env.ECR_REGISTRY}/${env.ECR_REPOSITORY}:${env.IMAGE_TAG}|g" ${K8S_DEPLOYMENT_FILE}
+                        sed -i "s|image: .*|image: ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}|g" ${K8S_DEPLOYMENT_FILE}
 
-                            git add ${K8S_DEPLOYMENT_FILE}
-                            git commit -m "feat: 도커 이미지 태그 업데이트(${env.ECR_REPOSITORY}:${env.IMAGE_TAG})"
-                            git push origin ${GITOPS_BRANCH}
-                        """
-                    }
+                        git add ${K8S_DEPLOYMENT_FILE}
+                        git commit -m "feat: 도커 이미지 태그 업데이트(${ECR_REPOSITORY}:${IMAGE_TAG})"
+                        git push origin ${GITOPS_BRANCH}
+                    '''
                 }
             }
         }
@@ -92,14 +95,12 @@ pipeline {
         always {
             script {
                 echo "----------------------------------------------------------------------------------"
-                // 정리
                 sh """
                     docker rmi ${env.ECR_REPOSITORY}:${env.IMAGE_TAG} || true
                     docker rmi ${env.ECR_REGISTRY}/${env.ECR_REPOSITORY}:${env.IMAGE_TAG} || true
                 """
                 cleanWs()
 
-                // Discord 알림 설정
                 def buildStatus = currentBuild.currentResult ?: 'SUCCESS'
                 def statusIcon = buildStatus == 'SUCCESS' ? '✅' : '❌'
                 def statusColor = buildStatus == 'SUCCESS' ? '#00FF00' : '#FF0000'
